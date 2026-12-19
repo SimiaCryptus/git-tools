@@ -30,19 +30,19 @@
         {
           "kind": "screenshot",
           "text": "GitScope Chat executing MCP review tools and persisting inline comments.",
-          "imageRelPath": "screenshots/01-chat-ai-review.png",
+          "imageRelPath": "screenshots/01-chat-ai-review.webp",
           "alt": "GitScope Chat executing MCP review tools and persisting inline comments."
         },
         {
           "kind": "screenshot",
           "text": "Reviews tab displaying AI-authored comments with live Monaco preview.",
-          "imageRelPath": "screenshots/02-reviews-ai-findings.png",
+          "imageRelPath": "screenshots/02-reviews-ai-findings.webp",
           "alt": "Reviews tab displaying AI-authored comments with live Monaco preview."
         },
         {
           "kind": "screenshot",
           "text": "One-click handoff from Reviews tab back into Chat.",
-          "imageRelPath": "screenshots/03-chat-about-review.png",
+          "imageRelPath": "screenshots/03-chat-about-review.webp",
           "alt": "One-click handoff from Reviews tab back into Chat."
         }
       ],

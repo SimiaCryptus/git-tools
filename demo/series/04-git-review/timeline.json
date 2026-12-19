@@ -562,7 +562,7 @@
       "data": {
         "slug": "terminal-git-review",
         "narrative": "Creating and verifying span-anchored review comments via git review.",
-        "imageRelPath": "screenshots/01-terminal-git-review.png",
+        "imageRelPath": "screenshots/01-terminal-git-review.webp",
         "index": 1
       },
       "id": 18,
@@ -722,7 +722,7 @@
       "data": {
         "slug": "reviews-tab-browse",
         "narrative": "Reviews tab browsing api-audit comments with live Monaco preview.",
-        "imageRelPath": "screenshots/02-reviews-tab-browse.png",
+        "imageRelPath": "screenshots/02-reviews-tab-browse.webp",
         "index": 2
       },
       "id": 24,
@@ -883,7 +883,7 @@
       "data": {
         "slug": "history-active-review",
         "narrative": "History view showing active review banner and persisted review notes.",
-        "imageRelPath": "screenshots/03-history-active-review.png",
+        "imageRelPath": "screenshots/03-history-active-review.webp",
         "index": 3
       },
       "id": 30,

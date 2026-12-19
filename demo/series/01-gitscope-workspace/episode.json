@@ -30,7 +30,7 @@
         {
           "kind": "screenshot",
           "text": "GitScope History workspace with Commit Graph, Commit Inspector, and Monaco diff editor.",
-          "imageRelPath": "screenshots/01-history-overview.png",
+          "imageRelPath": "screenshots/01-history-overview.webp",
           "alt": "GitScope History workspace with Commit Graph, Commit Inspector, and Monaco diff editor."
         },
         {
@@ -40,19 +40,19 @@
         {
           "kind": "screenshot",
           "text": "Monaco Diff/File viewer with hunk navigation and file history focus.",
-          "imageRelPath": "screenshots/02-diff-and-file-focus.png",
+          "imageRelPath": "screenshots/02-diff-and-file-focus.webp",
           "alt": "Monaco Diff/File viewer with hunk navigation and file history focus."
         },
         {
           "kind": "screenshot",
           "text": "Compare branches mode inspecting demo/scope-case-study against feature/telemetry.",
-          "imageRelPath": "screenshots/03-compare-branches.png",
+          "imageRelPath": "screenshots/03-compare-branches.webp",
           "alt": "Compare branches mode inspecting demo/scope-case-study against feature/telemetry."
         },
         {
           "kind": "screenshot",
           "text": "Working files view displaying live unstaged workspace edits.",
-          "imageRelPath": "screenshots/04-working-files.png",
+          "imageRelPath": "screenshots/04-working-files.webp",
           "alt": "Working files view displaying live unstaged workspace edits."
         }
       ],

@@ -98,7 +98,7 @@
       "data": {
         "slug": "noisy-bulk-rename",
         "narrative": "Bulk rename commit spanning 8 documentation files before MCS compression.",
-        "imageRelPath": "screenshots/01-noisy-bulk-rename.png",
+        "imageRelPath": "screenshots/01-noisy-bulk-rename.webp",
         "index": 1
       },
       "id": 3,
@@ -480,7 +480,7 @@
       "data": {
         "slug": "terminal-mcs",
         "narrative": "Deriving, inspecting compression stats, and verifying the Minimum Change Script.",
-        "imageRelPath": "screenshots/02-terminal-mcs.png",
+        "imageRelPath": "screenshots/02-terminal-mcs.webp",
         "index": 2
       },
       "id": 16,
@@ -641,7 +641,7 @@
       "data": {
         "slug": "history-mcs-note",
         "narrative": "MCS badge and syntax-highlighted sed script in the Commit Inspector Notes tab.",
-        "imageRelPath": "screenshots/03-history-mcs-note.png",
+        "imageRelPath": "screenshots/03-history-mcs-note.webp",
         "index": 3
       },
       "id": 22,
@@ -1109,7 +1109,7 @@
       "data": {
         "slug": "mcs-split-residual",
         "narrative": "Isolated mcs:residual commit showing only the single hand-edited line in README.md.",
-        "imageRelPath": "screenshots/04-mcs-split-residual.png",
+        "imageRelPath": "screenshots/04-mcs-split-residual.webp",
         "index": 4
       },
       "id": 38,

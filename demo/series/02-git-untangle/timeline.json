@@ -165,7 +165,7 @@
       "data": {
         "slug": "tangled-commit",
         "narrative": "Tangled commit mixing docs, config, and Rust source in one commit.",
-        "imageRelPath": "screenshots/01-tangled-commit.png",
+        "imageRelPath": "screenshots/01-tangled-commit.webp",
         "index": 1
       },
       "id": 5,
@@ -369,7 +369,7 @@
       "data": {
         "slug": "terminal-untangle",
         "narrative": "Terminal output from git untangle emitting atomic branch and refs/replace.",
-        "imageRelPath": "screenshots/02-terminal-untangle.png",
+        "imageRelPath": "screenshots/02-terminal-untangle.webp",
         "index": 2
       },
       "id": 13,
@@ -596,7 +596,7 @@
       "data": {
         "slug": "untangled-history",
         "narrative": "Exploded atomic commits in History with isolated diff in Monaco.",
-        "imageRelPath": "screenshots/03-untangled-history.png",
+        "imageRelPath": "screenshots/03-untangled-history.webp",
         "index": 3
       },
       "id": 21,

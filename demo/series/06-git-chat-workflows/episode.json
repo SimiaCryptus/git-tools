@@ -30,7 +30,7 @@
         {
           "kind": "screenshot",
           "text": "GitScope Chat in History / Log mode answering codebase archaeology questions via MCP.",
-          "imageRelPath": "screenshots/01-chat-log.png",
+          "imageRelPath": "screenshots/01-chat-log.webp",
           "alt": "GitScope Chat in History / Log mode answering codebase archaeology questions via MCP."
         },
         {
@@ -41,7 +41,7 @@
         {
           "kind": "screenshot",
           "text": "Scoped diff summary via git chat diff.",
-          "imageRelPath": "screenshots/02-terminal-chat-diff.png",
+          "imageRelPath": "screenshots/02-terminal-chat-diff.webp",
           "alt": "Scoped diff summary via git chat diff."
         },
         {
@@ -52,7 +52,7 @@
         {
           "kind": "screenshot",
           "text": "AI-drafted conventional commit message via git chat commit --dry-run.",
-          "imageRelPath": "screenshots/03-terminal-chat-commit.png",
+          "imageRelPath": "screenshots/03-terminal-chat-commit.webp",
           "alt": "AI-drafted conventional commit message via git chat commit --dry-run."
         },
         {
@@ -63,7 +63,7 @@
         {
           "kind": "screenshot",
           "text": "MCP-driven merge conflict resolution via git chat mergetool.",
-          "imageRelPath": "screenshots/04-terminal-chat-mergetool.png",
+          "imageRelPath": "screenshots/04-terminal-chat-mergetool.webp",
           "alt": "MCP-driven merge conflict resolution via git chat mergetool."
         }
       ],

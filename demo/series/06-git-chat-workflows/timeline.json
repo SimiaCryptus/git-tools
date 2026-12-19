@@ -368,7 +368,7 @@
       "data": {
         "slug": "chat-log",
         "narrative": "GitScope Chat in History / Log mode answering codebase archaeology questions via MCP.",
-        "imageRelPath": "screenshots/01-chat-log.png",
+        "imageRelPath": "screenshots/01-chat-log.webp",
         "index": 1
       },
       "id": 12,
@@ -558,7 +558,7 @@
       "data": {
         "slug": "terminal-chat-diff",
         "narrative": "Scoped diff summary via git chat diff.",
-        "imageRelPath": "screenshots/02-terminal-chat-diff.png",
+        "imageRelPath": "screenshots/02-terminal-chat-diff.webp",
         "index": 2
       },
       "id": 19,
@@ -714,7 +714,7 @@
       "data": {
         "slug": "terminal-chat-commit",
         "narrative": "AI-drafted conventional commit message via git chat commit --dry-run.",
-        "imageRelPath": "screenshots/03-terminal-chat-commit.png",
+        "imageRelPath": "screenshots/03-terminal-chat-commit.webp",
         "index": 3
       },
       "id": 25,
@@ -1062,7 +1062,7 @@
       "data": {
         "slug": "terminal-chat-mergetool",
         "narrative": "MCP-driven merge conflict resolution via git chat mergetool.",
-        "imageRelPath": "screenshots/04-terminal-chat-mergetool.png",
+        "imageRelPath": "screenshots/04-terminal-chat-mergetool.webp",
         "index": 4
       },
       "id": 37,

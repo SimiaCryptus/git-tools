@@ -30,13 +30,13 @@
         {
           "kind": "screenshot",
           "text": "GitScope Config view displaying untangle.* settings and MCS tool allowlist.",
-          "imageRelPath": "screenshots/01-config-view.png",
+          "imageRelPath": "screenshots/01-config-view.webp",
           "alt": "GitScope Config view displaying untangle.* settings and MCS tool allowlist."
         },
         {
           "kind": "screenshot",
           "text": "GitScope Hooks manager inspecting the repository pre-commit hook.",
-          "imageRelPath": "screenshots/02-hooks-view.png",
+          "imageRelPath": "screenshots/02-hooks-view.webp",
           "alt": "GitScope Hooks manager inspecting the repository pre-commit hook."
         },
         {
@@ -52,7 +52,7 @@
         {
           "kind": "screenshot",
           "text": "Verifying local untangle.* config and recording a deterministic cassette.",
-          "imageRelPath": "screenshots/03-terminal-config-cassette.png",
+          "imageRelPath": "screenshots/03-terminal-config-cassette.webp",
           "alt": "Verifying local untangle.* config and recording a deterministic cassette."
         }
       ],

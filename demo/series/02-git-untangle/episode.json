@@ -30,7 +30,7 @@
         {
           "kind": "screenshot",
           "text": "Tangled commit mixing docs, config, and Rust source in one commit.",
-          "imageRelPath": "screenshots/01-tangled-commit.png",
+          "imageRelPath": "screenshots/01-tangled-commit.webp",
           "alt": "Tangled commit mixing docs, config, and Rust source in one commit."
         },
         {
@@ -41,13 +41,13 @@
         {
           "kind": "screenshot",
           "text": "Terminal output from git untangle emitting atomic branch and refs/replace.",
-          "imageRelPath": "screenshots/02-terminal-untangle.png",
+          "imageRelPath": "screenshots/02-terminal-untangle.webp",
           "alt": "Terminal output from git untangle emitting atomic branch and refs/replace."
         },
         {
           "kind": "screenshot",
           "text": "Exploded atomic commits in History with isolated diff in Monaco.",
-          "imageRelPath": "screenshots/03-untangled-history.png",
+          "imageRelPath": "screenshots/03-untangled-history.webp",
           "alt": "Exploded atomic commits in History with isolated diff in Monaco."
         }
       ],

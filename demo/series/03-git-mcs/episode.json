@@ -30,7 +30,7 @@
         {
           "kind": "screenshot",
           "text": "Bulk rename commit spanning 8 documentation files before MCS compression.",
-          "imageRelPath": "screenshots/01-noisy-bulk-rename.png",
+          "imageRelPath": "screenshots/01-noisy-bulk-rename.webp",
           "alt": "Bulk rename commit spanning 8 documentation files before MCS compression."
         },
         {
@@ -51,13 +51,13 @@
         {
           "kind": "screenshot",
           "text": "Deriving, inspecting compression stats, and verifying the Minimum Change Script.",
-          "imageRelPath": "screenshots/02-terminal-mcs.png",
+          "imageRelPath": "screenshots/02-terminal-mcs.webp",
           "alt": "Deriving, inspecting compression stats, and verifying the Minimum Change Script."
         },
         {
           "kind": "screenshot",
           "text": "MCS badge and syntax-highlighted sed script in the Commit Inspector Notes tab.",
-          "imageRelPath": "screenshots/03-history-mcs-note.png",
+          "imageRelPath": "screenshots/03-history-mcs-note.webp",
           "alt": "MCS badge and syntax-highlighted sed script in the Commit Inspector Notes tab."
         },
         {
@@ -68,7 +68,7 @@
         {
           "kind": "screenshot",
           "text": "Isolated mcs:residual commit showing only the single hand-edited line in README.md.",
-          "imageRelPath": "screenshots/04-mcs-split-residual.png",
+          "imageRelPath": "screenshots/04-mcs-split-residual.webp",
           "alt": "Isolated mcs:residual commit showing only the single hand-edited line in README.md."
         }
       ],
