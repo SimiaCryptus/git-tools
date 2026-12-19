@@ -1,0 +1,115 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: gitscope/package-lock.json
+      - name: Build GitScope server UI bundle
+        working-directory: gitscope
+        run: |
+          npm ci
+          npm run build:server
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build git-untangle release binaries (with embedded GitScope UI)
+        working-directory: git-untangle
+        env:
+          GITSCOPE_DIST_DIR: ${{ github.workspace }}/gitscope/dist-server
+        run: cargo build --release --locked --target ${{ matrix.target }} --bins
+      - name: Build pgit release binary
+        working-directory: pgit
+        run: cargo build --release --locked --target ${{ matrix.target }} --bins
+      - name: Build git-fs-watcher release workspace (Linux)
+        if: runner.os == 'Linux'
+        working-directory: git-fs-watcher
+        run: |
+          cargo build --release --workspace --locked --target ${{ matrix.target }}
+          "target/${{ matrix.target }}/release/git-fs-watcher" --help > /dev/null
+          "target/${{ matrix.target }}/release/git-watch" --help > /dev/null
+      - name: Package unified suite binaries, completions, and manpages
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="git-tools-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p "$STAGE/completions" "$STAGE/man"
+          EXT=""
+          if [[ "${{ matrix.os }}" == windows-* ]]; then EXT=".exe"; fi
+          GU_BIN_DIR="git-untangle/target/${{ matrix.target }}/release"
+          for bin in git-untangle git-chat git-mcs git-review git-scope; do
+            cp "$GU_BIN_DIR/${bin}${EXT}" "$STAGE/"
+            "$GU_BIN_DIR/${bin}${EXT}" --generate-manpage > "$STAGE/man/${bin}.1"
+          done
+          cp "$GU_BIN_DIR/git-mcp${EXT}" "$STAGE/"
+          cp "pgit/target/${{ matrix.target }}/release/pgit${EXT}" "$STAGE/"
+          if [[ "${{ runner.os }}" == "Linux" ]]; then
+            GFW_BIN_DIR="git-fs-watcher/target/${{ matrix.target }}/release"
+            cp "$GFW_BIN_DIR/git-fs-watcher" "$STAGE/"
+            cp "$GFW_BIN_DIR/git-watch" "$STAGE/"
+            mkdir -p "$STAGE/lib" "$STAGE/include"
+            cp "$GFW_BIN_DIR/libgit_fs_watcher.so" "$STAGE/lib/"
+            cp "$GFW_BIN_DIR/libgit_fs_watcher.a" "$STAGE/lib/"
+            cp "git-fs-watcher/include/git_fs_watcher.h" "$STAGE/include/"
+          fi
+          for bin in git-untangle git-mcs git-review; do
+            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions bash > "$STAGE/completions/${bin}.bash"
+            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions zsh > "$STAGE/completions/_${bin}"
+            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions fish > "$STAGE/completions/${bin}.fish"
+            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions powershell > "$STAGE/completions/${bin}.ps1"
+          done
+          if [[ "${{ matrix.archive }}" == "zip" ]]; then
+            7z a "${STAGE}.zip" "$STAGE"
+          else
+            tar -czf "${STAGE}.tar.gz" "$STAGE"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: git-tools-*.${{ matrix.archive }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        run: cd dist && sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

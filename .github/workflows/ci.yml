@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust Suite (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Check git-untangle
+        working-directory: git-untangle
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Check pgit
+        working-directory: pgit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Check git-fs-watcher (Linux)
+        if: runner.os == 'Linux'
+        working-directory: git-fs-watcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --workspace --locked
+          cargo build --release --workspace --locked
+          ./target/release/git-fs-watcher --help > /dev/null
+          ./target/release/git-watch --help > /dev/null
+      - name: Validate install.sh
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh -n install.sh
+          sh install.sh --help > /dev/null
+
+  gitscope:
+    name: GitScope & Embedded UI Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gitscope/package-lock.json
+      - name: Test and build GitScope
+        working-directory: gitscope
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+          npm run build:server
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build git-scope with embedded GitScope UI
+        working-directory: git-untangle
+        env:
+          GITSCOPE_DIST_DIR: ${{ github.workspace }}/gitscope/dist-server
+        run: |
+          cargo build --bin git-scope
+          ./target/debug/git-scope --help > /dev/null

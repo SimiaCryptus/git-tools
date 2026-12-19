@@ -1,0 +1,12 @@
+[submodule "git-untangle"]
+	path = git-untangle
+	url = https://github.com/SimiaCryptus/git-untangle.git
+[submodule "gitscope"]
+	path = gitscope
+	url = https://github.com/SimiaCryptus/gitscope.git
+[submodule "pgit"]
+	path = pgit
+	url = https://github.com/SimiaCryptus/pgit.git
+[submodule "git-fs-watcher"]
+	path = git-fs-watcher
+	url = https://github.com/acharneski/git-fs-watcher.git

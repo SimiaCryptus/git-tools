@@ -1,0 +1,26 @@
+{
+    "id": "git-tools",
+    "title": "Git Tools",
+    "description": "Suite of local-first Git tools: decompose tangled commits into verified atomic DAGs (git-untangle), derive Minimum Change Scripts, cache repos with pgit, watch repositories, and explore history visually in GitScope.",
+    "tags": [
+        "git",
+        "history",
+        "refactoring",
+        "visualization",
+        "rust",
+        "typescript",
+        "pwa"
+    ],
+    "category": "tool",
+    "href": "https://gitscope.cognotik.com/",
+    "readme": "COGNOTIK.md",
+    "demo": "demo/series/index.html",
+    "video": "demo/demo.mp4",
+    "thumbnail": "logo.svg",
+    "model": "model.js",
+    "author": "SimiaCryptus",
+    "license": "MIT OR Apache-2.0",
+    "section": "tools",
+    "icon": "GT",
+    "launchLabel": "Open GitScope UI"
+}
