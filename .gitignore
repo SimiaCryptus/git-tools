@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 e2e/test-results/
 e2e/.tts-cache/
 demo/main-video/.hyperframes/
+
+*.web*
+*.mp*
