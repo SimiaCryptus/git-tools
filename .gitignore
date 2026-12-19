@@ -158,6 +158,9 @@ vite.config.ts.timestamp-*
 
 # Umbrella build/test artifacts
 /reports/
+/dist-site/
+/terraform/.terraform/
+/terraform/.build/
 e2e/test-results/
 e2e/.tts-cache/
 demo/main-video/.hyperframes/
