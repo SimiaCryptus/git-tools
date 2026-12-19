@@ -85,10 +85,12 @@ jobs:
           npm run build
           npm run build:server
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build git-scope with embedded GitScope UI
-        working-directory: git-untangle
-        env:
-          GITSCOPE_DIST_DIR: ${{ github.workspace }}/gitscope/dist-server
+        with:
+          components: clippy, rustfmt
+      - name: Check and test git-scope (with embedded GitScope UI)
+        working-directory: gitscope
         run: |
-          cargo build --bin git-scope
-          ./target/debug/git-scope --help > /dev/null
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+          cargo run --bin git-scope -- --help > /dev/null

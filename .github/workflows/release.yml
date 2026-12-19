@@ -45,11 +45,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Build git-untangle release binaries (with embedded GitScope UI)
+      - name: Build git-untangle release binaries
         working-directory: git-untangle
-        env:
-          GITSCOPE_DIST_DIR: ${{ github.workspace }}/gitscope/dist-server
         run: cargo build --release --locked --target ${{ matrix.target }} --bins
+      - name: Build git-scope release binary (with embedded GitScope UI)
+        working-directory: gitscope
+        run: cargo build --release --locked --target ${{ matrix.target }} --bin git-scope
       - name: Build pgit release binary
         working-directory: pgit
         run: cargo build --release --locked --target ${{ matrix.target }} --bins
@@ -69,11 +70,14 @@ jobs:
           EXT=""
           if [[ "${{ matrix.os }}" == windows-* ]]; then EXT=".exe"; fi
           GU_BIN_DIR="git-untangle/target/${{ matrix.target }}/release"
-          for bin in git-untangle git-chat git-mcs git-review git-scope; do
+          for bin in git-untangle git-chat git-mcs git-review; do
             cp "$GU_BIN_DIR/${bin}${EXT}" "$STAGE/"
             "$GU_BIN_DIR/${bin}${EXT}" --generate-manpage > "$STAGE/man/${bin}.1"
           done
           cp "$GU_BIN_DIR/git-mcp${EXT}" "$STAGE/"
+          GS_BIN="gitscope/target/${{ matrix.target }}/release/git-scope${EXT}"
+          cp "$GS_BIN" "$STAGE/"
+          "$GS_BIN" --generate-manpage > "$STAGE/man/git-scope.1"
           cp "pgit/target/${{ matrix.target }}/release/pgit${EXT}" "$STAGE/"
           if [[ "${{ runner.os }}" == "Linux" ]]; then
             GFW_BIN_DIR="git-fs-watcher/target/${{ matrix.target }}/release"

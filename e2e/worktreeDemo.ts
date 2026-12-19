@@ -62,16 +62,15 @@ function git(cwd: string, args: string[]): string {
 export function resolveBinDir(): string {
   if (process.env.GIT_UNTANGLE_BIN_DIR) {
     const dir = path.resolve(process.env.GIT_UNTANGLE_BIN_DIR);
-    if (existsSync(path.join(dir, "git-scope"))) {
+    if (existsSync(path.join(dir, "git-untangle"))) {
       return dir;
     }
-    throw new Error(`GIT_UNTANGLE_BIN_DIR does not contain git-scope: ${dir}`);
+    throw new Error(`GIT_UNTANGLE_BIN_DIR does not contain git-untangle: ${dir}`);
   }
 
   for (const profile of ["debug", "release"]) {
     const candidate = path.join(REPO_ROOT, "target", profile);
     if (
-      existsSync(path.join(candidate, "git-scope")) &&
       existsSync(path.join(candidate, "git-untangle")) &&
       existsSync(path.join(candidate, "git-mcs")) &&
       existsSync(path.join(candidate, "git-review"))
@@ -82,7 +81,30 @@ export function resolveBinDir(): string {
 
   throw new Error(
     `Could not find built git-* binaries under ${path.join(REPO_ROOT, "target")}. ` +
-      `Run \`(cd gitscope && npm run build:server) && GITSCOPE_DIST_DIR="$PWD/gitscope/dist-server" cargo build --manifest-path git-untangle/Cargo.toml --bins\` first.`,
+      `Run \`cargo build --manifest-path git-untangle/Cargo.toml --bins\` first.`,
+  );
+}
+
+export function resolveGitScopeBin(binDir?: string): string {
+  if (process.env.GIT_SCOPE_BIN) {
+    const explicit = path.resolve(process.env.GIT_SCOPE_BIN);
+    if (existsSync(explicit)) {
+      return explicit;
+    }
+    throw new Error(`GIT_SCOPE_BIN does not exist: ${explicit}`);
+  }
+  if (binDir && existsSync(path.join(binDir, "git-scope"))) {
+    return path.join(binDir, "git-scope");
+  }
+  for (const profile of ["debug", "release"]) {
+    const candidate = path.join(UMBRELLA_ROOT, "gitscope", "target", profile, "git-scope");
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  throw new Error(
+    `Could not find built git-scope binary under ${path.join(UMBRELLA_ROOT, "gitscope", "target")}. ` +
+      `Run \`(cd gitscope && npm run build:server && cargo build --bin git-scope)\` first.`,
   );
 }
 
@@ -438,10 +460,11 @@ export async function startGitScope(options: {
   extraEnv?: Record<string, string>;
 }): Promise<RunningScopeServer> {
   const { worktreeDir, binDir, extraEnv } = options;
-  const gitScopeBin = path.join(binDir, "git-scope");
+  const gitScopeBin = resolveGitScopeBin(binDir);
+  const gitScopeDir = path.dirname(gitScopeBin);
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
+    PATH: `${gitScopeDir}${path.delimiter}${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
     ...extraEnv,
   };
 

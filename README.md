@@ -12,8 +12,8 @@ For a non-technical overview and visual walkthrough, see [COGNOTIK.md](COGNOTIK.
 
 | Submodule | Repository | Binaries / Artifacts | Purpose |
 | :--- | :--- | :--- | :--- |
-| `git-untangle/` | [SimiaCryptus/git-untangle](https://github.com/SimiaCryptus/git-untangle) | `git-untangle`, `git-chat`, `git-mcs`, `git-review`, `git-scope`, `git-mcp` | Atomic commit DAG decomposition, Minimum Change Scripts, Git-native code reviews, AI chat, MCP server, and local GitScope HTTP server |
-| `gitscope/` | [SimiaCryptus/gitscope](https://github.com/SimiaCryptus/gitscope) | Web PWA (`gitscope.cognotik.com`) & embedded `dist-server/` bundle | Local-first React/TypeScript/Vite visual Git workspace |
+| `git-untangle/` | [SimiaCryptus/git-untangle](https://github.com/SimiaCryptus/git-untangle) | `git-untangle`, `git-chat`, `git-mcs`, `git-review`, `git-mcp` | Atomic commit DAG decomposition, Minimum Change Scripts, Git-native code reviews, AI chat, and MCP server |
+| `gitscope/` | [SimiaCryptus/gitscope](https://github.com/SimiaCryptus/gitscope) | `git-scope` binary + Web PWA (`gitscope.cognotik.com`) | Local-first React/TypeScript/Vite visual Git workspace & embedded `git-scope` HTTP server |
 | `pgit/` | [SimiaCryptus/pgit](https://github.com/SimiaCryptus/pgit) | `pgit` | Central bare-repository cache and hardlink-backed Git acquisition wrapper with branch-local submodule reconciliation |
 | `git-fs-watcher/` | [acharneski/git-fs-watcher](https://github.com/acharneski/git-fs-watcher) | `git-fs-watcher`, `git-watch`, `libgit_fs_watcher.{so,a}` (Linux) | Low-overhead Linux filesystem & Git repository watcher daemon + C-ABI library |
 

@@ -22,6 +22,7 @@ const watcherDir = path.join(root, 'git-fs-watcher');
 const hasUntangle = existsSync(path.join(untangleDir, 'Cargo.toml'));
 const hasPgit = existsSync(path.join(pgitDir, 'Cargo.toml'));
 const hasGitscopeModules = existsSync(path.join(gitscopeDir, 'node_modules'));
+const hasGitscopeRust = existsSync(path.join(gitscopeDir, 'Cargo.toml'));
 const hasWatcher = existsSync(path.join(watcherDir, 'Cargo.toml'));
 const isLinux = process.platform === 'linux';
 
@@ -83,6 +84,25 @@ const ALL_STEPS = [
     cwd: gitscopeDir,
     cmd: hasGitscopeModules ? 'npm test' : null,
     skipReason: hasGitscopeModules ? null : 'gitscope/node_modules not installed',
+  },
+  {
+    name: 'gitscope:rust:fmt',
+    cwd: gitscopeDir,
+    cmd: hasGitscopeRust ? 'cargo fmt --all -- --check' : null,
+    fix: 'cargo fmt --all',
+    skipReason: hasGitscopeRust ? null : 'gitscope/Cargo.toml not present',
+  },
+  {
+    name: 'gitscope:rust:clippy',
+    cwd: gitscopeDir,
+    cmd: hasGitscopeRust ? 'cargo clippy --all-targets -- -D warnings' : null,
+    skipReason: hasGitscopeRust ? null : 'gitscope/Cargo.toml not present',
+  },
+  {
+    name: 'gitscope:rust:test',
+    cwd: gitscopeDir,
+    cmd: hasGitscopeRust ? 'cargo test' : null,
+    skipReason: hasGitscopeRust ? null : 'gitscope/Cargo.toml not present',
   },
   {
     name: 'watcher:test',

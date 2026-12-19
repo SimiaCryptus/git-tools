@@ -408,36 +408,11 @@ git_tools_install() {
             return 1
         fi
 
-        _gt_dist_dir=""
-        if [ "$_gt_no_ui" != "1" ] && [ -f "./gitscope/package.json" ]; then
-            if [ -f "./gitscope/dist-server/index.html" ]; then
-                _gt_dist_dir="$(pwd)/gitscope/dist-server"
-                _gt_log "using existing GitScope server bundle at ${_gt_dist_dir}"
-            elif _gt_have npm; then
-                _gt_log "building GitScope server UI bundle..."
-                if (cd ./gitscope && ([ -d node_modules ] || npm ci) && npm run build:server); then
-                    _gt_dist_dir="$(pwd)/gitscope/dist-server"
-                else
-                    _gt_log "warning: GitScope UI build failed; continuing without embedded UI"
-                fi
-            else
-                _gt_log "note: npm not found; building git-scope without embedded GitScope UI"
-            fi
-        fi
-
         _gt_log "building local git-untangle release binaries..."
-        if [ -n "$_gt_dist_dir" ]; then
-            if ! GITSCOPE_DIST_DIR="$_gt_dist_dir" cargo build --release --manifest-path ./git-untangle/Cargo.toml --bins; then
-                _gt_err "git-untangle cargo build failed"
-                _gt_cleanup
-                return 1
-            fi
-        else
-            if ! cargo build --release --manifest-path ./git-untangle/Cargo.toml --bins; then
-                _gt_err "git-untangle cargo build failed"
-                _gt_cleanup
-                return 1
-            fi
+        if ! cargo build --release --manifest-path ./git-untangle/Cargo.toml --bins; then
+            _gt_err "git-untangle cargo build failed"
+            _gt_cleanup
+            return 1
         fi
 
         mkdir -p "$_gt_install_dir" || { _gt_cleanup; return 1; }
@@ -445,7 +420,7 @@ git_tools_install() {
         _gt_man_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/man/man1"
         mkdir -p "$_gt_man_dir" 2>/dev/null || true
 
-        for _gt_bin_name in git-untangle git-chat git-mcs git-review git-scope git-mcp; do
+        for _gt_bin_name in git-untangle git-chat git-mcs git-review git-mcp; do
             _gt_bin="./git-untangle/target/release/${_gt_bin_name}${_gt_bin_ext}"
             if [ ! -f "$_gt_bin" ]; then
                 _gt_err "expected binary not found: ${_gt_bin}"
@@ -462,6 +437,33 @@ git_tools_install() {
             fi
             _gt_installed="${_gt_installed:+${_gt_installed}, }${_gt_bin_name}${_gt_bin_ext}"
         done
+
+        if [ -f "./gitscope/Cargo.toml" ]; then
+            if [ "$_gt_no_ui" != "1" ] && [ -f "./gitscope/package.json" ] && [ ! -f "./gitscope/dist-server/index.html" ]; then
+                if _gt_have npm; then
+                    _gt_log "building GitScope server UI bundle..."
+                    (cd ./gitscope && ([ -d node_modules ] || npm ci) && npm run build:server) || _gt_log "warning: GitScope UI build failed; continuing without embedded UI"
+                else
+                    _gt_log "note: npm not found; building git-scope without embedded GitScope UI"
+                fi
+            fi
+            _gt_log "building local git-scope release binary..."
+            if ! cargo build --release --manifest-path ./gitscope/Cargo.toml --bin git-scope; then
+                _gt_err "git-scope cargo build failed"
+                _gt_cleanup
+                return 1
+            fi
+            _gt_bin="./gitscope/target/release/git-scope${_gt_bin_ext}"
+            if ! _gt_install_bin "$_gt_bin" "${_gt_install_dir}/git-scope${_gt_bin_ext}"; then
+                _gt_err "failed to install git-scope${_gt_bin_ext}"
+                _gt_cleanup
+                return 1
+            fi
+            if [ -d "$_gt_man_dir" ]; then
+                "$_gt_bin" --generate-manpage > "${_gt_man_dir}/git-scope.1" 2>/dev/null || true
+            fi
+            _gt_installed="${_gt_installed:+${_gt_installed}, }git-scope${_gt_bin_ext}"
+        fi
 
         if [ -f "./pgit/Cargo.toml" ]; then
             _gt_log "building local pgit release binary..."
