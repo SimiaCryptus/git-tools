@@ -877,6 +877,26 @@ function main() {
     if (existsSync(tool.demoDir)) {
       const dest = path.join(OUT_DIR, "demos", tool.id);
       cpSync(tool.demoDir, dest, { recursive: true });
+      // Ensure /demos/<tool>/index.html redirects cleanly to ./series/
+      if (!existsSync(path.join(dest, "index.html"))) {
+        writeFileSync(
+          path.join(dest, "index.html"),
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(tool.name)} Demos</title><meta http-equiv="refresh" content="0;url=./series/"><link rel="canonical" href="./series/"></head><body><p>Redirecting to <a href="./series/">${escapeHtml(tool.name)} Demo Series</a>…</p></body></html>`,
+          "utf8",
+        );
+      }
+      // Fix broken ../../index.html breadcrumbs in episode HTML to point to site root
+      const seriesDir = path.join(dest, "series");
+      if (existsSync(seriesDir)) {
+        for (const ep of seriesByTool[tool.id].episodes) {
+          const epHtml = path.join(seriesDir, ep.slug, "index.html");
+          if (existsSync(epHtml)) {
+            const raw = readFileSync(epHtml, "utf8");
+            const fixed = raw.replaceAll('href="../../index.html"', 'href="/"');
+            if (fixed !== raw) writeFileSync(epHtml, fixed, "utf8");
+          }
+        }
+      }
       console.log(`[site] Copied demos for ${tool.id} (${seriesByTool[tool.id].episodes.length} episodes)`);
     }
   }
