@@ -124,7 +124,7 @@ Git Untangle separates the problem into two layers:
 ## Launch & Explore
 
 - **Launch GitScope Web App:** [gitscope.cognotik.com](https://gitscope.cognotik.com/)
-- **Watch the 8-Episode Narrated Demo Series:** [Git Untangle Demo Gallery](https://tools.cognotik.com/tools/git-untangle/demo/series/)
+- **Watch the 8-Episode Narrated Demo Series:** [Git Untangle Demo Gallery](https://tools.cognotik.com/tools/git-tools/demo/series/)
 - **Explore All Cognotik Tools:** [tools.cognotik.com](https://tools.cognotik.com/)
 - **Source Code & Documentation:** [github.com/SimiaCryptus/git-untangle](https://github.com/SimiaCryptus/git-untangle)
   - [Model & Algorithm Specification](https://github.com/SimiaCryptus/git-untangle/blob/main/docs/model.md)
