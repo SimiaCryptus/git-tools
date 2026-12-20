@@ -671,6 +671,17 @@ function renderHomePage(seriesByTool) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cognotik Git Tools — Untangle, Scope, Cache &amp; Watch</title>
   <meta name="description" content="Local-first Git tools suite: git-untangle, GitScope PWA, pgit hardlink cache, and git-fs-watcher.">
+  <link rel="canonical" href="https://git.cognotik.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cognotik Git Tools">
+  <meta property="og:title" content="Cognotik Git Tools — Untangle, Scope, Cache &amp; Watch">
+  <meta property="og:description" content="Local-first Git tools suite: git-untangle, GitScope PWA, pgit hardlink cache, and git-fs-watcher.">
+  <meta property="og:url" content="https://git.cognotik.com/">
+  <meta property="og:image" content="https://tools.cognotik.com/companion/git-tools/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cognotik Git Tools — Untangle, Scope, Cache &amp; Watch">
+  <meta name="twitter:description" content="Local-first Git tools suite: git-untangle, GitScope PWA, pgit hardlink cache, and git-fs-watcher.">
+  <meta name="twitter:image" content="https://tools.cognotik.com/companion/git-tools/og-image.png">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <style>${SHARED_CSS}</style>
 </head>
@@ -847,6 +858,18 @@ function renderDocPage(doc) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(doc.title)} — Docs · git.cognotik.com</title>
+  <meta name="description" content="${escapeHtml(doc.title)} documentation for the Cognotik Git Tools suite (git-untangle, GitScope, pgit, and git-fs-watcher).">
+  <link rel="canonical" href="https://git.cognotik.com/docs/${doc.slug}/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Cognotik Git Tools">
+  <meta property="og:title" content="${escapeHtml(doc.title)} — Docs · git.cognotik.com">
+  <meta property="og:description" content="${escapeHtml(doc.title)} documentation for the Cognotik Git Tools suite (git-untangle, GitScope, pgit, and git-fs-watcher).">
+  <meta property="og:url" content="https://git.cognotik.com/docs/${doc.slug}/">
+  <meta property="og:image" content="https://tools.cognotik.com/companion/git-tools/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(doc.title)} — Docs · git.cognotik.com">
+  <meta name="twitter:description" content="${escapeHtml(doc.title)} documentation for the Cognotik Git Tools suite (git-untangle, GitScope, pgit, and git-fs-watcher).">
+  <meta name="twitter:image" content="https://tools.cognotik.com/companion/git-tools/og-image.png">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <style>${SHARED_CSS}</style>
 </head>
@@ -877,6 +900,10 @@ function main() {
 
   // 1. Copy shared logo
   copyFileSync(path.join(ROOT_DIR, "logo.svg"), path.join(OUT_DIR, "logo.svg"));
+  const faviconIco = path.join(ROOT_DIR, "gitscope", "public", "favicon.ico");
+  if (existsSync(faviconIco)) {
+    copyFileSync(faviconIco, path.join(OUT_DIR, "favicon.ico"));
+  }
 
   // 2. Copy all 4 submodule demo series into /demos/<tool>/
   const seriesByTool = {};
