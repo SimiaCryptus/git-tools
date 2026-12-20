@@ -2,9 +2,49 @@
 # Unified deployment entrypoint for https://git.cognotik.com
 # Builds the gateway overview, rendered docs, all submodule demo series,
 # and the GitScope PWA (/scope/), then syncs to S3 and invalidates CloudFront.
+#
+# Usage:
+#   ./deploy.sh [--no-recurse] [--dry-run] [-h|--help]
 set -euo pipefail
 
+export AWS_PAGER=""
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
+
+RECURSE=1
+DRY_RUN=0
+PASS_ARGS=()
+
+for arg in "$@"; do
+  case "$arg" in
+    --no-recurse) RECURSE=0 ;;
+    --dry-run) DRY_RUN=1; PASS_ARGS+=("$arg") ;;
+    -h|--help)
+      echo "Usage: ./deploy.sh [--no-recurse] [--dry-run]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $arg" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [[ "$RECURSE" -eq 1 && -f ".gitmodules" ]]; then
+  while IFS= read -r child; do
+    [[ -n "$child" && -d "$child" ]] || continue
+    if [[ -x "$child/deploy.sh" ]]; then
+      echo "==> [$child] ./deploy.sh"
+      (cd "$child" && ./deploy.sh "${PASS_ARGS[@]}")
+    else
+      echo "ERROR: Missing executable $child/deploy.sh" >&2
+      exit 1
+    fi
+  done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}')
+fi
+
+./fixup.sh --no-recurse
+
 TF_DIR="${ROOT_DIR}/terraform"
 OUT_DIR="${ROOT_DIR}/dist-site"
 
@@ -39,6 +79,11 @@ fi
 if [[ "${SKIP_BUILD:-0}" != "1" ]]; then
   echo "Building unified site (gateway + docs + demos + GitScope PWA at /scope/)..."
   node "${ROOT_DIR}/site/build.mjs"
+fi
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo "[dry-run] Would sync ${OUT_DIR}/ to s3://${BUCKET}/ and invalidate CloudFront distribution ${DIST_ID}"
+  exit 0
 fi
 
 echo "Syncing static assets and videos to s3://${BUCKET}/..."
