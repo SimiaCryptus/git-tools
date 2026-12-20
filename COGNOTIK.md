@@ -44,13 +44,13 @@ A **fully offline mode** requires no AI and no network access, making it suitabl
 
 Each tool in the suite answers a different question about a body of work:
 
-| Tool | The question it answers |
-| :--- | :--- |
-| **Untangle** (`git untangle`) | "This change is huge. What is actually in it, and in what order should I read it?" |
-| **Minimum Change Script** (`git mcs`) | "Could this entire change be described by a short recipe instead of thousands of lines?" |
-| **Chat** (`git chat`) | "Can I ask questions about this history, diff, review session, or merge conflict?" |
-| **Review** (`git review`) | "Can I leave comments on exact spans of code and store them right inside the repository?" |
-| **GitScope** (`git scope`) | "Can I explore all of this visually in an interactive workspace?" |
+| Tool                                  | The question it answers                                                                   |
+| :------------------------------------ | :---------------------------------------------------------------------------------------- |
+| **Untangle** (`git untangle`)         | "This change is huge. What is actually in it, and in what order should I read it?"        |
+| **Minimum Change Script** (`git mcs`) | "Could this entire change be described by a short recipe instead of thousands of lines?"  |
+| **Chat** (`git chat`)                 | "Can I ask questions about this history, diff, review session, or merge conflict?"        |
+| **Review** (`git review`)             | "Can I leave comments on exact spans of code and store them right inside the repository?" |
+| **GitScope** (`git scope`)            | "Can I explore all of this visually in an interactive workspace?"                         |
 
 ### Untangle: Separating the Strands
 

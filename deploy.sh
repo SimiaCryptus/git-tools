@@ -30,19 +30,6 @@ for arg in "$@"; do
   esac
 done
 
-if [[ "$RECURSE" -eq 1 && -f ".gitmodules" ]]; then
-  while IFS= read -r child; do
-    [[ -n "$child" && -d "$child" ]] || continue
-    if [[ -x "$child/deploy.sh" ]]; then
-      echo "==> [$child] ./deploy.sh"
-      (cd "$child" && ./deploy.sh "${PASS_ARGS[@]}")
-    else
-      echo "ERROR: Missing executable $child/deploy.sh" >&2
-      exit 1
-    fi
-  done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}')
-fi
-
 ./fixup.sh --no-recurse
 
 TF_DIR="${ROOT_DIR}/terraform"

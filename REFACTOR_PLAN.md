@@ -62,21 +62,21 @@ flowchart TD
 
 ## 3. Component & File Ownership Matrix
 
-| Asset / Responsibility | Current Location | Target Location | Notes |
-| :--- | :--- | :--- | :--- |
-| Rust crates (`commit-untangle-*`) | `git-untangle/crates/` | `git-tools/git-untangle/crates/` | Stays in `git-untangle` |
-| `pgit` crates (`pgit-core`, `pgit-cli`) | `git-untangle/pgit/` | `git-tools/git-untangle/pgit/` *(Phase 1–5)* | Optional Phase 6 extraction to its own repo/submodule |
-| GitScope PWA & server UI | `git-untangle/gitscope/` (submodule) | `git-tools/gitscope/` (submodule) | Promoted to peer submodule of `git-tools` |
-| `git-fs-watcher` + `git-watch` + C-ABI | `git-untangle/git-fs-watcher/` (submodule) | `git-tools/git-fs-watcher/` (submodule) | Promoted to peer submodule of `git-tools` |
-| Umbrella installer (`install.sh`) | `git-untangle/install.sh` | `git-tools/install.sh` | Installs full suite (`git-*`, `pgit`, Linux `git-fs-watcher`/`git-watch`). `git-untangle/install.sh` slimmed to `git-untangle`-only binaries |
-| GitScope deploy entrypoint (`deploy.sh`) | `git-untangle/deploy.sh` | `git-tools/deploy.sh` | Delegates to `gitscope/scripts/deploy.sh`; remove from `git-untangle` |
-| Unified quality gate (`scripts/check.mjs`) | `git-untangle/scripts/check.mjs` | Split: `git-tools/scripts/check.mjs` + `git-untangle/scripts/check.mjs` | `git-untangle` runs Rust gates only; `git-tools` runs all submodules |
-| CI workflow (`.github/workflows/ci.yml`) | `git-untangle/.github/workflows/ci.yml` | Split: `git-tools` (full suite) + `git-untangle` (Rust only) | `git-untangle` drops `submodules: recursive`, Node/Vite, and `git-fs-watcher` |
-| Release workflow (`.github/workflows/release.yml`) | `git-untangle/.github/workflows/release.yml` | Split: `git-tools` (unified suite + embedded UI) + `git-untangle` (standalone CLI) | `git-tools` passes `GITSCOPE_DIST_DIR` when building `git-untangle` |
-| Playwright E2E integration tests (`e2e/`) | `git-untangle/e2e/` | `git-tools/e2e/` | Exercises `git-scope` + `gitscope` UI + `git-*` CLIs together |
-| Demo series & main video (`demo/`) | `git-untangle/demo/` | `git-tools/demo/` | Showcases the full suite (`GitScope`, `git untangle`, `mcs`, `review`, `chat`, `mcp`) |
-| Cognotik Tools portal files (`entry.json`, `COGNOTIK.md`, `logo.svg`, `model.js`) | `git-untangle/` | `git-tools/` | Registered in `Tools/manifest.json` and `Tools/deploy-all.sh` |
-| Core CLI docs (`docs/`, `design.md`, `algorithm.md`, `MCS-plan.md`) | `git-untangle/` | `git-tools/git-untangle/` | Stays with `git-untangle`; `git-tools/README.md` links into each submodule |
+| Asset / Responsibility                                                            | Current Location                             | Target Location                                                                    | Notes                                                                                                                                        |
+| :-------------------------------------------------------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rust crates (`commit-untangle-*`)                                                 | `git-untangle/crates/`                       | `git-tools/git-untangle/crates/`                                                   | Stays in `git-untangle`                                                                                                                      |
+| `pgit` crates (`pgit-core`, `pgit-cli`)                                           | `git-untangle/pgit/`                         | `git-tools/git-untangle/pgit/` _(Phase 1–5)_                                       | Optional Phase 6 extraction to its own repo/submodule                                                                                        |
+| GitScope PWA & server UI                                                          | `git-untangle/gitscope/` (submodule)         | `git-tools/gitscope/` (submodule)                                                  | Promoted to peer submodule of `git-tools`                                                                                                    |
+| `git-fs-watcher` + `git-watch` + C-ABI                                            | `git-untangle/git-fs-watcher/` (submodule)   | `git-tools/git-fs-watcher/` (submodule)                                            | Promoted to peer submodule of `git-tools`                                                                                                    |
+| Umbrella installer (`install.sh`)                                                 | `git-untangle/install.sh`                    | `git-tools/install.sh`                                                             | Installs full suite (`git-*`, `pgit`, Linux `git-fs-watcher`/`git-watch`). `git-untangle/install.sh` slimmed to `git-untangle`-only binaries |
+| GitScope deploy entrypoint (`deploy.sh`)                                          | `git-untangle/deploy.sh`                     | `git-tools/deploy.sh`                                                              | Delegates to `gitscope/scripts/deploy.sh`; remove from `git-untangle`                                                                        |
+| Unified quality gate (`scripts/check.mjs`)                                        | `git-untangle/scripts/check.mjs`             | Split: `git-tools/scripts/check.mjs` + `git-untangle/scripts/check.mjs`            | `git-untangle` runs Rust gates only; `git-tools` runs all submodules                                                                         |
+| CI workflow (`.github/workflows/ci.yml`)                                          | `git-untangle/.github/workflows/ci.yml`      | Split: `git-tools` (full suite) + `git-untangle` (Rust only)                       | `git-untangle` drops `submodules: recursive`, Node/Vite, and `git-fs-watcher`                                                                |
+| Release workflow (`.github/workflows/release.yml`)                                | `git-untangle/.github/workflows/release.yml` | Split: `git-tools` (unified suite + embedded UI) + `git-untangle` (standalone CLI) | `git-tools` passes `GITSCOPE_DIST_DIR` when building `git-untangle`                                                                          |
+| Playwright E2E integration tests (`e2e/`)                                         | `git-untangle/e2e/`                          | `git-tools/e2e/`                                                                   | Exercises `git-scope` + `gitscope` UI + `git-*` CLIs together                                                                                |
+| Demo series & main video (`demo/`)                                                | `git-untangle/demo/`                         | `git-tools/demo/`                                                                  | Showcases the full suite (`GitScope`, `git untangle`, `mcs`, `review`, `chat`, `mcp`)                                                        |
+| Cognotik Tools portal files (`entry.json`, `COGNOTIK.md`, `logo.svg`, `model.js`) | `git-untangle/`                              | `git-tools/`                                                                       | Registered in `Tools/manifest.json` and `Tools/deploy-all.sh`                                                                                |
+| Core CLI docs (`docs/`, `design.md`, `algorithm.md`, `MCS-plan.md`)               | `git-untangle/`                              | `git-tools/git-untangle/`                                                          | Stays with `git-untangle`; `git-tools/README.md` links into each submodule                                                                   |
 
 ---
 
@@ -85,16 +85,16 @@ flowchart TD
 An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified **seven concrete coupling points** that must be updated cleanly:
 
 ### 4.1 `git-scope` Embedded UI Asset Bundling (`build.rs` & `scope.rs`)
+
 - **Current:** `crates/commit-untangle-cli/build.rs` already checks `env::var_os("GITSCOPE_DIST_DIR")` first and only falls back to `manifest_dir.join("../../gitscope/dist-server")`.
 - **Change in `git-untangle`:**
   - Keep `GITSCOPE_DIST_DIR` as the primary build-time hook.
-  - Optionally update the fallback in `build.rs` to check `../../../gitscope/dist-server` (sibling layout inside `git-tools`) *or* keep it purely opt-in via `GITSCOPE_DIST_DIR` so standalone builds never accidentally read outside the repo. (Explicit `GITSCOPE_DIST_DIR` is cleaner and more reproducible.)
+  - Optionally update the fallback in `build.rs` to check `../../../gitscope/dist-server` (sibling layout inside `git-tools`) _or_ keep it purely opt-in via `GITSCOPE_DIST_DIR` so standalone builds never accidentally read outside the repo. (Explicit `GITSCOPE_DIST_DIR` is cleaner and more reproducible.)
   - Update the warning message in `crates/commit-untangle-cli/src/scope.rs:175` from:
-    `run \`cd gitscope && npm run build:server\` and rebuild \`git-scope\``
-    to:
-    `pass --assets-dir <path> at runtime, or rebuild with GITSCOPE_DIST_DIR=<gitscope/dist-server> (or install via SimiaCryptus/git-tools)`.
+    `run \`cd gitscope && npm run build:server\` and rebuild \`git-scope\``to:`pass --assets-dir <path> at runtime, or rebuild with GITSCOPE_DIST_DIR=<gitscope/dist-server> (or install via SimiaCryptus/git-tools)`.
 
 ### 4.2 Local & Release Builds of `git-fs-watcher`
+
 - **Current:** `git-untangle/install.sh` (lines 580–605), `.github/workflows/ci.yml` (lines 47–56), and `.github/workflows/release.yml` (lines 52–58, 73–81) build `git-fs-watcher` on Linux and bundle `git-fs-watcher`, `git-watch`, `libgit_fs_watcher.{so,a}`, and `include/git_fs_watcher.h`.
 - **Change:**
   - Remove all `git-fs-watcher` build/install/package logic from `git-untangle`.
@@ -102,6 +102,7 @@ An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified
   - Note: `git-fs-watcher` already has its own independent CI/release workflows and `install.sh`; `git-tools` simply builds and bundles it alongside `git-untangle` and `gitscope`.
 
 ### 4.3 `deploy.sh` & `Tools/deploy-all.sh`
+
 - **Current:**
   - `git-untangle/deploy.sh` delegates directly to `gitscope/scripts/deploy.sh`.
   - `Tools/deploy-all.sh` has:
@@ -113,6 +114,7 @@ An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified
   - Update `Tools/deploy-all.sh` lines 13, 167, and 220 to point to `tools/git-tools/deploy.sh` and `tools/git-tools/gitscope/src/theme.themecad.js`.
 
 ### 4.4 Quality Gate (`scripts/check.mjs`)
+
 - **Current:** `git-untangle/scripts/check.mjs` runs `fmt`, `clippy`, `test`, `gitscope:typecheck`, `gitscope:test`.
 - **Change:**
   - `git-untangle/scripts/check.mjs`: keep only Rust gates (`fmt`, `clippy`, `test`).
@@ -122,6 +124,7 @@ An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified
     - `git-fs-watcher:test` (Linux only, auto-skipped on non-Linux)
 
 ### 4.5 Playwright E2E Suite (`e2e/`)
+
 - **Current:** `git-untangle/e2e/` references:
   - `e2e/worktreeDemo.ts`: `REPO_ROOT = path.resolve(import.meta.dirname, "..")`, searches `REPO_ROOT/target/{debug,release}` for `git-scope`, `git-untangle`, `git-mcs`, `git-review`, and clones `REPO_ROOT` to build the demo worktree (relying on `README.md`, `design.md`, `MCS-plan.md`, `docs/commands/*.md` existing in the cloned repo).
   - `e2e/fixtures/demoHarness.ts`: `TOKENS_CSS_PATH = path.join(REPO_ROOT, "gitscope", "src", "tokens.css")`, `repoUrl`, `installCmd`.
@@ -137,6 +140,7 @@ An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified
   - Update `repoUrl` and `installCmd` in `demoHarness.ts` to `SimiaCryptus/git-tools`.
 
 ### 4.6 Demo Showcase & Main Video (`demo/` & `demo/main-video/`)
+
 - **Current:** `git-untangle/demo/` holds `demo.mp4`, `index.html`, `series/`, and `main-video/` (HyperFrames project).
 - **Change:**
   - Move `demo/` to `git-tools/demo/`.
@@ -144,6 +148,7 @@ An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified
   - Note: `demo/main-video/.hyperframes/video-state.json` contains cached absolute paths to `git-untangle/demo/...`; re-run `npm run demo:main-video` (or clean `.hyperframes` cache) after the move so paths regenerate cleanly.
 
 ### 4.7 Cognotik Tools Portal (`Tools/`)
+
 - **Current:** `Tools/manifest.json` points to `tools/git-untangle/entry.json`, generating `Tools/companion/git-untangle/` and `Tools/sitemap.xml` entries.
 - **Change:**
   - Move `entry.json`, `COGNOTIK.md`, `logo.svg`, and `model.js` to `git-tools/`.
@@ -157,6 +162,7 @@ An audit of `git-untangle`, `gitscope`, `git-fs-watcher`, and `Tools` identified
 Execute in order so the build and release pipelines remain green at every checkpoint.
 
 ### Phase 0: Pre-Flight & Decisions
+
 1. Confirm the open decisions in [Section 6](#6-open-decisions-to-confirm) (`entry.json` ID, `Tools/.gitmodules` cleanup, `pgit` scope, `git-untangle` installer backward compatibility).
 2. Ensure clean working trees and pushed commits across `git-untangle`, `gitscope`, `git-fs-watcher`, and `git-tools`.
 3. Record current submodule SHAs from `git-untangle`:
@@ -164,6 +170,7 @@ Execute in order so the build and release pipelines remain green at every checkp
    - `git-fs-watcher`: `aa5fe6c0197386c70a946068c9106983609619a0`
 
 ### Phase 1: Bootstrap `git-tools` Umbrella Repo
+
 Run inside `/home/andrew/code/cognotik-sites/Tools/tools/git-tools`:
 
 1. Add the three peer submodules:
@@ -188,6 +195,7 @@ Run inside `/home/andrew/code/cognotik-sites/Tools/tools/git-tools`:
 4. Commit and push Phase 1 to `SimiaCryptus/git-tools`.
 
 ### Phase 2: Decouple `git-untangle` (Remove All Submodules)
+
 Run inside `git-untangle` (either in `git-tools/git-untangle` or the existing checkout, then sync):
 
 1. Remove submodules cleanly:
@@ -197,7 +205,7 @@ Run inside `git-untangle` (either in `git-tools/git-untangle` or the existing ch
    rm -rf .git/modules/gitscope .git/modules/git-fs-watcher
    git rm -f .gitmodules
    ```
-   *(Verify `git submodule status` outputs nothing and `.gitmodules` is gone.)*
+   _(Verify `git submodule status` outputs nothing and `.gitmodules` is gone.)_
 2. Update Rust code:
    - `crates/commit-untangle-cli/build.rs`: keep `GITSCOPE_DIST_DIR`; remove hardcoded `../../gitscope/dist-server` assumption (or gate it safely without failing when absent).
    - `crates/commit-untangle-cli/src/scope.rs`: update missing-UI warning to reference `--assets-dir`, `GITSCOPE_DIST_DIR`, and `SimiaCryptus/git-tools`.
@@ -221,6 +229,7 @@ Run inside `git-untangle` (either in `git-tools/git-untangle` or the existing ch
 6. Commit and push `git-untangle`, then advance the `git-untangle` submodule pointer in `git-tools`.
 
 ### Phase 3: Migrate `e2e/` and `demo/` to `git-tools`
+
 1. Copy `e2e/` (excluding `node_modules/`, `test-results/`) and `demo/` (excluding stale `.hyperframes/` cache) from `git-untangle` into `git-tools/`.
 2. Update `git-tools/e2e/`:
    - `package.json`: rename `"name"` to `"git-tools-e2e"`; verify `"@cognotik/e2e-demo-kit": "file:../../../packages/e2e-demo-kit"`.
@@ -237,6 +246,7 @@ Run inside `git-untangle` (either in `git-tools/git-untangle` or the existing ch
 5. Once `git-tools/e2e` passes, remove `e2e/` and `demo/` from `git-untangle/` (and remove `entry.json`, `COGNOTIK.md`, `logo.svg`, `model.js` once migrated in Phase 5).
 
 ### Phase 4: Establish `git-tools` CI & Unified Release Pipeline
+
 1. Create `git-tools/.github/workflows/ci.yml`:
    - Checks out with `submodules: recursive`.
    - Runs `git-untangle` Rust checks (`fmt`, `clippy`, `test`), `git-fs-watcher` Linux test/build + C-ABI link check, and `gitscope` (`npm ci`, `typecheck`, `test`, `build`, `build:server`).
@@ -250,6 +260,7 @@ Run inside `git-untangle` (either in `git-tools/git-untangle` or the existing ch
 3. Tag an initial umbrella release (e.g., `v0.2.0` or `v0.1.6`) and smoke-test `curl -fsSL https://raw.githubusercontent.com/SimiaCryptus/git-tools/main/install.sh | sh`.
 
 ### Phase 5: Update `cognotik-sites/Tools` Parent Repo
+
 1. Copy `entry.json`, `COGNOTIK.md`, `logo.svg`, and `model.js` into `Tools/tools/git-tools/` and update their metadata/links as needed.
 2. Update `Tools/deploy-all.sh`:
    - Point `gitscope` theme source to `tools/git-tools/gitscope/src/theme.themecad.js`.
@@ -259,7 +270,9 @@ Run inside `git-untangle` (either in `git-tools/git-untangle` or the existing ch
 5. Update any references in `Tools/.agents/skills/` (e.g., `tools/git-untangle/e2e/fixtures/mockLlm.ts`, `git-untangle/gitscope/`) to `tools/git-tools/...`.
 
 ### Phase 6: Optional Follow-Up — Extracting `pgit`
+
 Currently `pgit/` lives in-tree inside `git-untangle/pgit/` as a Cargo workspace member (`pgit-core`, `pgit-cli`), not as a submodule.
+
 - **Recommendation:** Leave `pgit` inside `git-untangle` during Phases 1–5 so this refactor stays focused on eliminating submodules from `git-untangle`.
 - **Later (if desired):** Extract `pgit/` into its own repository (`SimiaCryptus/pgit`) using `git subtree split` or `git filter-repo`, add it as a 4th peer submodule under `git-tools/pgit`, and remove `pgit/` from `git-untangle/Cargo.toml`.
 
