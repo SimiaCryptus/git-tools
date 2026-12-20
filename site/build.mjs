@@ -136,7 +136,7 @@ function slugify(text) {
     .replace(/^-|-$/g, "");
 }
 
-function renderInline(raw) {
+function renderInline(raw, repoUrl = "") {
   let out = escapeHtml(raw);
   // Images ![alt](src) -> skip broken local relative badges/images or render safely
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
@@ -147,9 +147,16 @@ function renderInline(raw) {
   });
   // Links [label](href)
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
-    const isExt = /^https?:\/\//.test(href);
+    let resolved = href;
+    if (
+      repoUrl &&
+      !/^(?:https?:\/\/|\/|#|mailto:)/.test(href)
+    ) {
+      resolved = `${repoUrl.replace(/\/$/, "")}/blob/main/${href.replace(/^\.\//, "")}`;
+    }
+    const isExt = /^https?:\/\//.test(resolved);
     const target = isExt ? ' target="_blank" rel="noopener"' : "";
-    return `<a href="${href}"${target}>${label}</a>`;
+    return `<a href="${resolved}"${target}>${label}</a>`;
   });
   // Inline code
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -160,7 +167,8 @@ function renderInline(raw) {
 }
 
 /** Lightweight, deterministic GitHub-Flavored Markdown -> HTML renderer. */
-function renderMarkdown(md) {
+function renderMarkdown(md, repoUrl = "") {
+  const inline = (text) => renderInline(text, repoUrl);
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const html = [];
   let i = 0;
@@ -205,7 +213,7 @@ function renderMarkdown(md) {
       const level = headingMatch[1].length;
       const text = headingMatch[2].trim();
       const id = slugify(text);
-      html.push(`<h${level} id="${id}">${renderInline(text)}</h${level}>`);
+      html.push(`<h${level} id="${id}">${inline(text)}</h${level}>`);
       i++;
       continue;
     }
@@ -217,7 +225,7 @@ function renderMarkdown(md) {
         qLines.push(lines[i].replace(/^>\s?/, ""));
         i++;
       }
-      html.push(`<blockquote><p>${renderInline(qLines.join(" "))}</p></blockquote>`);
+      html.push(`<blockquote><p>${inline(qLines.join(" "))}</p></blockquote>`);
       continue;
     }
 
@@ -243,11 +251,11 @@ function renderMarkdown(md) {
       }
       html.push(
         `<div class="table-wrap"><table><thead><tr>${headers
-          .map((h) => `<th>${renderInline(h)}</th>`)
+          .map((h) => `<th>${inline(h)}</th>`)
           .join("")}</tr></thead><tbody>${rows
           .map(
             (r) =>
-              `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join("")}</tr>`,
+              `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`,
           )
           .join("")}</tbody></table></div>`,
       );
@@ -262,7 +270,7 @@ function renderMarkdown(md) {
         i++;
       }
       html.push(
-        `<ul>${items.map((it) => `<li>${renderInline(it)}</li>`).join("")}</ul>`,
+        `<ul>${items.map((it) => `<li>${inline(it)}</li>`).join("")}</ul>`,
       );
       continue;
     }
@@ -275,7 +283,7 @@ function renderMarkdown(md) {
         i++;
       }
       html.push(
-        `<ol>${items.map((it) => `<li>${renderInline(it)}</li>`).join("")}</ol>`,
+        `<ol>${items.map((it) => `<li>${inline(it)}</li>`).join("")}</ol>`,
       );
       continue;
     }
@@ -290,7 +298,7 @@ function renderMarkdown(md) {
       paraLines.push(lines[i].trim());
       i++;
     }
-    html.push(`<p>${renderInline(paraLines.join(" "))}</p>`);
+    html.push(`<p>${inline(paraLines.join(" "))}</p>`);
   }
 
   return html.join("\n");
@@ -819,7 +827,7 @@ function renderHomePage(seriesByTool) {
 
 function renderDocPage(doc) {
   const md = readFileSync(doc.sourcePath, "utf8");
-  const bodyHtml = renderMarkdown(md);
+  const bodyHtml = renderMarkdown(md, doc.repoUrl || "https://github.com/SimiaCryptus/git-tools");
   const navHtml = DOC_PAGES.map(
     (d) =>
       `<a href="/docs/${d.slug}/"${d.slug === doc.slug ? ' class="active"' : ""}>${escapeHtml(d.title)}</a>`,
