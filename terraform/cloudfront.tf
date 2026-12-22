@@ -7,25 +7,60 @@ resource "aws_cloudfront_origin_access_control" "website" {
   signing_protocol                  = "sigv4"
 }
 
-# CloudFront Function to route gateway pages, docs/demos, and /scope/ PWA
+# CloudFront Function to route gateway pages, tool roots/demos, and /scope/ PWA
 resource "aws_cloudfront_function" "rewrite_index" {
   name    = "${replace(var.domain_name, ".", "-")}-rewrite-index"
   runtime = "cloudfront-js-2.0"
-  comment = "Route gateway pages, static docs/demos, and /scope/ SPA"
+  comment = "Redirect legacy /docs and /demos URLs; route /<tool>/ and /scope/ SPA"
   publish = true
   code    = <<-EOT
+    function redirect(location) {
+      return {
+        statusCode: 301,
+        statusDescription: 'Moved Permanently',
+        headers: { location: { value: location } }
+      };
+    }
+
     function handler(event) {
       var request = event.request;
       var uri = request.uri;
       if (uri.startsWith('/git/')) {
         return request;
       }
+
+      // 1. Legacy /docs/* -> /overview/ or /<tool>/
+      if (uri === '/docs' || uri === '/docs/' || uri === '/docs/index.html') {
+        return redirect('/overview/');
+      }
+      if (uri.startsWith('/docs/')) {
+        var docRest = uri.slice('/docs/'.length);
+        if (docRest.endsWith('/index.html')) docRest = docRest.slice(0, -'index.html'.length);
+        else if (!docRest.endsWith('/') && !docRest.includes('.')) docRest += '/';
+        return redirect('/' + docRest);
+      }
+
+      // 2. Legacy /demos/<tool>/series/* -> /<tool>/demos/*
+      if (uri.startsWith('/demos/')) {
+        var dRest = uri.slice('/demos/'.length);
+        var sl = dRest.indexOf('/');
+        var tool = sl === -1 ? dRest : dRest.slice(0, sl);
+        var tail = sl === -1 ? '/' : dRest.slice(sl);
+        if (tail === '/' || tail === '/index.html' || tail === '/series' || tail === '/series/' || tail === '/series/index.html') {
+          return redirect('/' + tool + '/demos/');
+        }
+        if (tail.startsWith('/series/')) {
+          var epRest = tail.slice('/series/'.length);
+          if (epRest.endsWith('/index.html')) epRest = epRest.slice(0, -'index.html'.length);
+          else if (!epRest.endsWith('/') && !epRest.includes('.')) epRest += '/';
+          return redirect('/' + tool + '/demos/' + epRest);
+        }
+        return redirect('/' + tool + tail);
+      }
+
+      // 3. /scope/ PWA SPA
       if (uri === '/scope') {
-        return {
-          statusCode: 301,
-          statusDescription: 'Moved Permanently',
-          headers: { location: { value: '/scope/' } }
-        };
+        return redirect('/scope/');
       }
       if (uri.startsWith('/scope/')) {
         if (uri.endsWith('/')) {
@@ -35,10 +70,17 @@ resource "aws_cloudfront_function" "rewrite_index" {
         }
         return request;
       }
+
+      // 4. Canonicalize /index.html and extensionless paths
+      if (uri === '/index.html') return redirect('/');
+      if (uri.endsWith('/index.html')) return redirect(uri.slice(0, -'index.html'.length));
       if (uri.endsWith('/')) {
         request.uri += 'index.html';
-      } else if (!uri.includes('.')) {
-        request.uri += '/index.html';
+        return request;
+      }
+      var lastSlash = uri.lastIndexOf('/');
+      if (uri.substring(lastSlash + 1).indexOf('.') === -1) {
+        return redirect(uri + '/');
       }
       return request;
     }
@@ -108,9 +150,10 @@ resource "aws_cloudfront_distribution" "website" {
     allowed_methods        = ["GET", "HEAD", "OPTIONS"]
     cached_methods         = ["GET", "HEAD"]
     target_origin_id       = "s3-${aws_s3_bucket.website.id}"
-    viewer_protocol_policy = "redirect-to-https"
-    compress               = true
-    cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized
+    viewer_protocol_policy     = "redirect-to-https"
+    compress                   = true
+    cache_policy_id            = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security_headers.id
 
     function_association {
       event_type   = "viewer-request"

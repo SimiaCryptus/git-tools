@@ -12,6 +12,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -115,7 +116,7 @@ const DOC_PAGES = [
     subtitle: t.tagline,
     sourcePath: t.docPath,
     repoUrl: t.repoUrl,
-    demoHref: `/demos/${t.id}/series/`,
+    demoHref: `/${t.id}/demos/`,
     launchHref: t.launchHref,
   })),
 ];
@@ -311,7 +312,7 @@ function loadSeriesData(tool) {
   }
   const manifest = JSON.parse(readFileSync(seriesJsonPath, "utf8"));
   const episodes = (manifest.episodes || []).map((ep) => {
-    const base = `/demos/${tool.id}/series/${ep.slug}`;
+    const base = `/${tool.id}/demos/${ep.slug}`;
     return {
       slug: ep.slug,
       title: ep.title,
@@ -599,7 +600,7 @@ function renderTopbar(activeSection) {
     <nav class="nav-links" aria-label="Primary">
       <a href="/#tools"${activeSection === "home" ? ' class="active"' : ""}>Tools</a>
       <a href="/#demos">Demo Videos</a>
-      <a href="/docs/overview/"${activeSection === "docs" ? ' class="active"' : ""}>Docs</a>
+      <a href="/overview/"${activeSection === "docs" ? ' class="active"' : ""}>Docs</a>
       <a href="/#install">Install</a>
       <a href="https://tools.cognotik.com/" target="_blank" rel="noopener">All Cognotik Tools ↗</a>
     </nav>
@@ -617,8 +618,8 @@ function renderFooter() {
     <div>Cognotik Git Tools · Local-first open-source suite (<a href="https://github.com/SimiaCryptus/git-tools" target="_blank" rel="noopener">SimiaCryptus/git-tools</a>)</div>
     <div>
       <a href="/scope/">GitScope PWA</a> ·
-      <a href="/docs/overview/">Docs</a> ·
-      <a href="/demos/git-untangle/series/">Demos</a>
+      <a href="/overview/">Docs</a> ·
+      <a href="/git-untangle/demos/">Demos</a>
     </div>
   </div>
 </footer>`;
@@ -644,8 +645,8 @@ function renderHomePage(seriesByTool) {
       <ul class="tool-highlights">${t.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
       <div class="tool-actions">
         ${primaryBtn}
-        <a class="btn btn-sm" href="/docs/${t.id}/">Docs</a>
-        <a class="btn btn-sm" href="/demos/${t.id}/series/">Demos (${eps.length})</a>
+        <a class="btn btn-sm" href="/${t.id}/">Docs</a>
+        <a class="btn btn-sm" href="/${t.id}/demos/">Demos (${eps.length})</a>
         <a class="btn btn-sm" href="${t.repoUrl}" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </article>`;
@@ -655,8 +656,8 @@ function renderHomePage(seriesByTool) {
     id: t.id,
     name: t.name,
     tagline: t.tagline,
-    seriesUrl: `/demos/${t.id}/series/`,
-    docUrl: `/docs/${t.id}/`,
+    seriesUrl: `/${t.id}/demos/`,
+    docUrl: `/${t.id}/`,
     launchHref: t.launchHref || null,
     episodes: seriesByTool[t.id]?.episodes || [],
   }));
@@ -699,7 +700,7 @@ function renderHomePage(seriesByTool) {
       <div class="hero-cta">
         <a class="btn btn-primary" href="/scope/">Launch GitScope PWA →</a>
         <a class="btn" href="#demos">Watch Narrated Demos (12 Episodes)</a>
-        <a class="btn" href="/docs/overview/">Read Suite Docs</a>
+        <a class="btn" href="/overview/">Read Suite Docs</a>
       </div>
       <div class="install-bar" id="install">
         <code>${escapeHtml(suiteInstall)}</code>
@@ -761,7 +762,7 @@ function renderHomePage(seriesByTool) {
             <h3>${escapeHtml(d.title)}</h3>
             <p class="tool-summary">${escapeHtml(d.subtitle)}</p>
             <div class="tool-actions">
-              <a class="btn btn-sm" href="/docs/${d.slug}/">Read Docs →</a>
+              <a class="btn btn-sm" href="/${d.slug}/">Read Docs →</a>
               ${d.demoHref ? `<a class="btn btn-sm" href="${d.demoHref}">Demo Series</a>` : ""}
               ${d.launchHref ? `<a class="btn btn-primary btn-sm" href="${d.launchHref}">Open PWA</a>` : ""}
             </div>
@@ -841,7 +842,7 @@ function renderDocPage(doc) {
   const bodyHtml = renderMarkdown(md, doc.repoUrl || "https://github.com/SimiaCryptus/git-tools");
   const navHtml = DOC_PAGES.map(
     (d) =>
-      `<a href="/docs/${d.slug}/"${d.slug === doc.slug ? ' class="active"' : ""}>${escapeHtml(d.title)}</a>`,
+      `<a href="/${d.slug}/"${d.slug === doc.slug ? ' class="active"' : ""}>${escapeHtml(d.title)}</a>`,
   ).join("\n");
 
   const quickActions = [
@@ -859,12 +860,12 @@ function renderDocPage(doc) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(doc.title)} — Docs · git.cognotik.com</title>
   <meta name="description" content="${escapeHtml(doc.title)} documentation for the Cognotik Git Tools suite (git-untangle, GitScope, pgit, and git-fs-watcher).">
-  <link rel="canonical" href="https://git.cognotik.com/docs/${doc.slug}/">
+  <link rel="canonical" href="https://git.cognotik.com/${doc.slug}/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Cognotik Git Tools">
   <meta property="og:title" content="${escapeHtml(doc.title)} — Docs · git.cognotik.com">
   <meta property="og:description" content="${escapeHtml(doc.title)} documentation for the Cognotik Git Tools suite (git-untangle, GitScope, pgit, and git-fs-watcher).">
-  <meta property="og:url" content="https://git.cognotik.com/docs/${doc.slug}/">
+  <meta property="og:url" content="https://git.cognotik.com/${doc.slug}/">
   <meta property="og:image" content="https://tools.cognotik.com/companion/git-tools/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(doc.title)} — Docs · git.cognotik.com">
@@ -880,7 +881,7 @@ function renderDocPage(doc) {
       <div class="docs-nav-title">Documentation</div>
       ${navHtml}
       <div class="docs-nav-title" style="margin-top:14px;">Demo Series</div>
-      ${TOOLS.map((t) => `<a href="/demos/${t.id}/series/">${escapeHtml(t.name)} Demos</a>`).join("\n")}
+      ${TOOLS.map((t) => `<a href="/${t.id}/demos/">${escapeHtml(t.name)} Demos</a>`).join("\n")}
     </aside>
     <article class="doc-article">
       ${quickActions ? `<div class="nav-actions" style="margin-bottom:18px;flex-wrap:wrap;">${quickActions}</div>` : ""}
@@ -905,29 +906,39 @@ function main() {
     copyFileSync(faviconIco, path.join(OUT_DIR, "favicon.ico"));
   }
 
-  // 2. Copy all 4 submodule demo series into /demos/<tool>/
+  // 2. Copy all 4 submodule demo series into /<tool>/demos/ (with shared demo assets under /<tool>/)
   const seriesByTool = {};
   for (const tool of TOOLS) {
     seriesByTool[tool.id] = loadSeriesData(tool);
     if (existsSync(tool.demoDir)) {
-      const dest = path.join(OUT_DIR, "demos", tool.id);
-      cpSync(tool.demoDir, dest, { recursive: true });
-      // Ensure /demos/<tool>/index.html redirects cleanly to ./series/
-      if (!existsSync(path.join(dest, "index.html"))) {
-        writeFileSync(
-          path.join(dest, "index.html"),
-          `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(tool.name)} Demos</title><meta http-equiv="refresh" content="0;url=./series/"><link rel="canonical" href="./series/"></head><body><p>Redirecting to <a href="./series/">${escapeHtml(tool.name)} Demo Series</a>…</p></body></html>`,
-          "utf8",
-        );
+      const toolOutDir = path.join(OUT_DIR, tool.id);
+      const demosOutDir = path.join(toolOutDir, "demos");
+      mkdirSync(toolOutDir, { recursive: true });
+      // Copy top-level demo assets (demo.css, themes.css, theme.js, demo.mp4, etc.) to /<tool>/
+      for (const entry of readdirSync(tool.demoDir, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name !== "index.html") {
+          copyFileSync(path.join(tool.demoDir, entry.name), path.join(toolOutDir, entry.name));
+        }
       }
-      // Fix broken ../../index.html breadcrumbs in episode HTML to point to site root
-      const seriesDir = path.join(dest, "series");
-      if (existsSync(seriesDir)) {
+      const srcSeriesDir = path.join(tool.demoDir, "series");
+      if (existsSync(srcSeriesDir)) {
+        cpSync(srcSeriesDir, demosOutDir, { recursive: true });
+        // Clean /index.html hrefs and point Suite Overview breadcrumb to /<tool>/
+        const seriesIndex = path.join(demosOutDir, "index.html");
+        if (existsSync(seriesIndex)) {
+          const raw = readFileSync(seriesIndex, "utf8");
+          const fixed = raw
+            .replace(/href="([^":#?]*?\/)index\.html"/g, 'href="$1"')
+            .replaceAll('href="../index.html"', `href="/${tool.id}/"`);
+          if (fixed !== raw) writeFileSync(seriesIndex, fixed, "utf8");
+        }
         for (const ep of seriesByTool[tool.id].episodes) {
-          const epHtml = path.join(seriesDir, ep.slug, "index.html");
+          const epHtml = path.join(demosOutDir, ep.slug, "index.html");
           if (existsSync(epHtml)) {
             const raw = readFileSync(epHtml, "utf8");
-            const fixed = raw.replaceAll('href="../../index.html"', 'href="/"');
+            const fixed = raw
+              .replace(/href="([^":#?]*?\/)index\.html"/g, 'href="$1"')
+              .replaceAll('href="../../index.html"', `href="/${tool.id}/"`);
             if (fixed !== raw) writeFileSync(epHtml, fixed, "utf8");
           }
         }
@@ -936,21 +947,20 @@ function main() {
     }
   }
 
-  // 3. Render gateway index.html
+  // 3. Render gateway index.html and robots.txt
   writeFileSync(path.join(OUT_DIR, "index.html"), renderHomePage(seriesByTool), "utf8");
+  writeFileSync(
+    path.join(OUT_DIR, "robots.txt"),
+    "# robots.txt for Git Tools (https://git.cognotik.com)\nUser-agent: *\nAllow: /\n",
+    "utf8",
+  );
 
-  // 4. Render integrated docs pages under /docs/<slug>/index.html
+  // 4. Render integrated docs pages under /<slug>/index.html
   for (const doc of DOC_PAGES) {
-    const dir = path.join(OUT_DIR, "docs", doc.slug);
+    const dir = path.join(OUT_DIR, doc.slug);
     mkdirSync(dir, { recursive: true });
     writeFileSync(path.join(dir, "index.html"), renderDocPage(doc), "utf8");
   }
-  // /docs/ -> redirect to /docs/overview/
-  writeFileSync(
-    path.join(OUT_DIR, "docs", "index.html"),
-    '<!doctype html><meta http-equiv="refresh" content="0;url=/docs/overview/"><a href="/docs/overview/">Suite Overview</a>',
-    "utf8",
-  );
   console.log(`[site] Rendered ${DOC_PAGES.length} documentation pages`);
 
   // 5. Build GitScope PWA into /scope/
