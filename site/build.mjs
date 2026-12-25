@@ -947,13 +947,66 @@ function main() {
     }
   }
 
-  // 3. Render gateway index.html and robots.txt
+  // 3. Render gateway index.html, robots.txt, and llms.txt
   writeFileSync(path.join(OUT_DIR, "index.html"), renderHomePage(seriesByTool), "utf8");
   writeFileSync(
     path.join(OUT_DIR, "robots.txt"),
     "# robots.txt for Git Tools (https://git.cognotik.com)\nUser-agent: *\nAllow: /\n",
     "utf8",
   );
+  const llmsLines = [
+    "# Cognotik Git Tools",
+    "",
+    "> Suite of local-first Git tools: decompose tangled commits into verified atomic DAGs (git-untangle), derive Minimum Change Scripts, cache repos with pgit, watch repositories with git-fs-watcher, and explore history visually in GitScope.",
+    "",
+    "## Main Pages",
+    "",
+    "- [Git Tools Gateway](https://git.cognotik.com/): Overview of all four Git tools, install commands, demos, and documentation.",
+    "- [GitScope Web PWA](https://git.cognotik.com/scope/): Interactive visual Git workspace running real Git objects in the browser.",
+    "- [Suite Overview](https://git.cognotik.com/overview/): Conceptual guide to the Cognotik Git Tools suite.",
+    "- [Tool Overview on Cognotik Tools](https://tools.cognotik.com/git-tools/): Standalone hub overview and showcase video.",
+    "",
+    "## Tools & Documentation",
+    "",
+    ...TOOLS.map(
+      (t) =>
+        `- [${t.name}](https://git.cognotik.com/${t.id}/): ${t.tagline} ${t.summary} (Source: ${t.repoUrl})`,
+    ),
+    "",
+    "## Related",
+    "",
+    "- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.",
+    "- [Suite Repository](https://github.com/SimiaCryptus/git-tools): Unified repository for Cognotik Git Tools.",
+    "",
+  ];
+  writeFileSync(path.join(OUT_DIR, "llms.txt"), llmsLines.join("\n"), "utf8");
+  const agentsLines = [
+    "# Cognotik Git Tools — Agent Guide",
+    "",
+    "> Suite of local-first Git tools for AI coding agents and developers: decompose tangled commits into verified atomic DAGs (git-untangle + git-mcp), derive Minimum Change Scripts (git-mcs), store span-anchored reviews in Git notes (git-review), cache repos via hardlinks (pgit), snapshot filesystems into Git (git-fs-watcher), and explore history visually in GitScope.",
+    "",
+    "## Agent Onboarding & Documentation",
+    "",
+    "- [Suite Overview](https://git.cognotik.com/overview/): Conceptual guide to the Cognotik Git Tools suite.",
+    ...TOOLS.map(
+      (t) =>
+        `- [${t.name} Documentation](https://git.cognotik.com/${t.id}/): ${t.tagline} Install: \`${t.installCmd}\``,
+    ),
+    "",
+    "## Agent Entry Points",
+    "",
+    "- [Git Tools Gateway](https://git.cognotik.com/): Overview of all four Git tools, install commands, demos, and documentation.",
+    "- [GitScope Web PWA](https://git.cognotik.com/scope/): Interactive visual Git workspace running real Git objects in the browser.",
+    "- `git-mcp` (from `git-untangle`): MCP server for structured Git history analysis and commit decomposition.",
+    "",
+    "## Related",
+    "",
+    "- [llms.txt](https://git.cognotik.com/llms.txt): Site discovery index for LLMs.",
+    "- [Tool Overview on Cognotik Tools](https://tools.cognotik.com/git-tools/): Standalone hub overview and showcase video.",
+    "- [Suite Repository](https://github.com/SimiaCryptus/git-tools): Unified repository for Cognotik Git Tools.",
+    "",
+  ];
+  writeFileSync(path.join(OUT_DIR, "agents.txt"), agentsLines.join("\n"), "utf8");
 
   // 4. Render integrated docs pages under /<slug>/index.html
   for (const doc of DOC_PAGES) {
