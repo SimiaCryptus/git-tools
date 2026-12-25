@@ -923,22 +923,68 @@ function main() {
       const srcSeriesDir = path.join(tool.demoDir, "series");
       if (existsSync(srcSeriesDir)) {
         cpSync(srcSeriesDir, demosOutDir, { recursive: true });
+        const normalizeDemoSeo = (rawHtml, pageUrl) => {
+          // Strip any stale parent-repo manifest:seo block so git.cognotik.com owns canonical/OG tags
+          let out = rawHtml.replace(
+            /[ \t]*<!--\s*manifest:seo:start[\s\S]*?<!--\s*manifest:seo:end\s*-->\r?\n?/gi,
+            "",
+          );
+          // Replace relative canonical with absolute git.cognotik.com URL
+          if (/<link\b[^>]*\brel=["']canonical["'][^>]*>/i.test(out)) {
+            out = out.replace(
+              /<link\b[^>]*\brel=["']canonical["'][^>]*>/i,
+              `<link rel="canonical" href="${pageUrl}" />`,
+            );
+          } else {
+            out = out.replace(/<\/head>/i, `  <link rel="canonical" href="${pageUrl}" />\n</head>`);
+          }
+          // Ensure og:url matches canonical
+          if (/<meta\b[^>]*\bproperty=["']og:url["'][^>]*>/i.test(out)) {
+            out = out.replace(
+              /<meta\b[^>]*\bproperty=["']og:url["'][^>]*>/i,
+              `<meta property="og:url" content="${pageUrl}" />`,
+            );
+          } else {
+            out = out.replace(
+              /(<link\b[^>]*\brel=["']canonical["'][^>]*>)/i,
+              `$1\n  <meta property="og:url" content="${pageUrl}" />`,
+            );
+          }
+          // Resolve relative og:image / twitter:image to absolute https://git.cognotik.com/... URLs
+          out = out.replace(
+            /(<meta\b[^>]*\b(?:property=["']og:image["']|name=["']twitter:image["'])[^>]*\bcontent=["'])([^"']+)(["'][^>]*>)/gi,
+            (m, pre, val, post) => {
+              if (/^https?:\/\//i.test(val)) return m;
+              const abs = new URL(val, pageUrl).href;
+              return `${pre}${abs}${post}`;
+            },
+          );
+          return out;
+        };
         // Clean /index.html hrefs and point Suite Overview breadcrumb to /<tool>/
         const seriesIndex = path.join(demosOutDir, "index.html");
         if (existsSync(seriesIndex)) {
           const raw = readFileSync(seriesIndex, "utf8");
-          const fixed = raw
-            .replace(/href="([^":#?]*?\/)index\.html"/g, 'href="$1"')
-            .replaceAll('href="../index.html"', `href="/${tool.id}/"`);
+          const pageUrl = `https://git.cognotik.com/${tool.id}/demos/`;
+          const fixed = normalizeDemoSeo(
+            raw
+              .replace(/href="([^":#?]*?\/)index\.html"/g, 'href="$1"')
+              .replaceAll('href="../index.html"', `href="/${tool.id}/"`),
+            pageUrl,
+          );
           if (fixed !== raw) writeFileSync(seriesIndex, fixed, "utf8");
         }
         for (const ep of seriesByTool[tool.id].episodes) {
           const epHtml = path.join(demosOutDir, ep.slug, "index.html");
           if (existsSync(epHtml)) {
             const raw = readFileSync(epHtml, "utf8");
-            const fixed = raw
-              .replace(/href="([^":#?]*?\/)index\.html"/g, 'href="$1"')
-              .replaceAll('href="../../index.html"', `href="/${tool.id}/"`);
+            const pageUrl = `https://git.cognotik.com/${tool.id}/demos/${ep.slug}/`;
+            const fixed = normalizeDemoSeo(
+              raw
+                .replace(/href="([^":#?]*?\/)index\.html"/g, 'href="$1"')
+                .replaceAll('href="../../index.html"', `href="/${tool.id}/"`),
+              pageUrl,
+            );
             if (fixed !== raw) writeFileSync(epHtml, fixed, "utf8");
           }
         }
