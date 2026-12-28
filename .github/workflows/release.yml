@@ -21,9 +21,12 @@ jobs:
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             archive: tar.gz
-          - os: macos-latest
+          # Cross-compile aarch64-apple-darwin on macos-15-intel to avoid GitHub-hosted
+          # macOS arm64 runner capacity timeouts.
+          - os: macos-15-intel
             target: aarch64-apple-darwin
             archive: tar.gz
+            cross: true
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             archive: zip
@@ -72,12 +75,16 @@ jobs:
           GU_BIN_DIR="git-untangle/target/${{ matrix.target }}/release"
           for bin in git-untangle git-chat git-mcs git-review; do
             cp "$GU_BIN_DIR/${bin}${EXT}" "$STAGE/"
-            "$GU_BIN_DIR/${bin}${EXT}" --generate-manpage > "$STAGE/man/${bin}.1"
+            if [[ "${{ matrix.cross }}" != "true" ]]; then
+              "$GU_BIN_DIR/${bin}${EXT}" --generate-manpage > "$STAGE/man/${bin}.1"
+            fi
           done
           cp "$GU_BIN_DIR/git-mcp${EXT}" "$STAGE/"
           GS_BIN="gitscope/target/${{ matrix.target }}/release/git-scope${EXT}"
           cp "$GS_BIN" "$STAGE/"
-          "$GS_BIN" --generate-manpage > "$STAGE/man/git-scope.1"
+          if [[ "${{ matrix.cross }}" != "true" ]]; then
+            "$GS_BIN" --generate-manpage > "$STAGE/man/git-scope.1"
+          fi
           cp "pgit/target/${{ matrix.target }}/release/pgit${EXT}" "$STAGE/"
           if [[ "${{ runner.os }}" == "Linux" ]]; then
             GFW_BIN_DIR="git-fs-watcher/target/${{ matrix.target }}/release"
@@ -88,17 +95,32 @@ jobs:
             cp "$GFW_BIN_DIR/libgit_fs_watcher.a" "$STAGE/lib/"
             cp "git-fs-watcher/include/git_fs_watcher.h" "$STAGE/include/"
           fi
-          for bin in git-untangle git-mcs git-review; do
-            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions bash > "$STAGE/completions/${bin}.bash"
-            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions zsh > "$STAGE/completions/_${bin}"
-            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions fish > "$STAGE/completions/${bin}.fish"
-            "$GU_BIN_DIR/${bin}${EXT}" --generate-completions powershell > "$STAGE/completions/${bin}.ps1"
-          done
+          if [[ "${{ matrix.cross }}" != "true" ]]; then
+            for bin in git-untangle git-mcs git-review; do
+              "$GU_BIN_DIR/${bin}${EXT}" --generate-completions bash > "$STAGE/completions/${bin}.bash"
+              "$GU_BIN_DIR/${bin}${EXT}" --generate-completions zsh > "$STAGE/completions/_${bin}"
+              "$GU_BIN_DIR/${bin}${EXT}" --generate-completions fish > "$STAGE/completions/${bin}.fish"
+              "$GU_BIN_DIR/${bin}${EXT}" --generate-completions powershell > "$STAGE/completions/${bin}.ps1"
+            done
+          fi
           if [[ "${{ matrix.archive }}" == "zip" ]]; then
             7z a "${STAGE}.zip" "$STAGE"
           else
             tar -czf "${STAGE}.tar.gz" "$STAGE"
           fi
+      - name: Stage shared manpages and completions
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="git-tools-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p docs-and-completions
+          cp -r "$STAGE/man" "$STAGE/completions" docs-and-completions/
+      - uses: actions/upload-artifact@v4
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        with:
+          name: docs-and-completions
+          path: docs-and-completions
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.target }}
@@ -110,8 +132,29 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: release-*
           path: dist
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-and-completions
+          path: docs
+      - name: Populate manpages and completions in cross-compiled archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          for archive in dist/*.tar.gz; do
+            if ! tar -tzf "$archive" | grep -q '/man/.*\.1$'; then
+              work="$(mktemp -d)"
+              tar -xzf "$archive" -C "$work"
+              stage="$(find "$work" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+              mkdir -p "$stage/man" "$stage/completions"
+              cp -r docs/man/. "$stage/man/"
+              cp -r docs/completions/. "$stage/completions/"
+              tar -czf "$archive" -C "$work" "$(basename "$stage")"
+              rm -rf "$work"
+            fi
+          done
       - name: Generate SHA256SUMS
         run: cd dist && sha256sum * > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
